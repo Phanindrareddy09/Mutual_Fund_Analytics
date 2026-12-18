@@ -1,0 +1,30 @@
+# data_ingestion.py - Mutual Fund Analytics
+import pandas as pd
+import requests
+import os
+
+os.makedirs("data/raw", exist_ok=True)
+os.makedirs("data/processed", exist_ok=True)
+print("Folders Created")
+
+url = "https://www.amfiindia.com/spages/NAVAll.txt"
+response = requests.get(url)
+print("Status Code:", response.status_code)
+
+with open("data/raw/NAVAll.txt", "w", encoding="utf-8") as f:
+    f.write(response.text)
+print("NAV Data Saved")
+
+lines = response.text.splitlines()
+data = []
+for line in lines:
+    parts = line.split(";")
+    if len(parts) == 6 and parts[0].isdigit():
+        data.append(parts)
+
+columns = ["Scheme Code", "Scheme Name", "ISIN", "NAV", "Date", "Extra"]
+df = pd.DataFrame(data, columns=columns)
+print(df.head())
+print("Total Schemes:", len(df))
+df.to_csv("data/processed/nav_data.csv", index=False)
+print("CSV Saved Successfully")
